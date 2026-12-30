@@ -1,7 +1,3 @@
-locals {
-  rocky_9_ami = "ami-00ca0c99e37fe8285"
-}
-
 resource "aws_security_group" "private_nodes_ssh" {
   name        = "linux2-v2-private-nodes-ssh"
   description = "Allow SSH from bastion VPC/IP and local IP"
@@ -35,7 +31,7 @@ resource "aws_instance" "app" {
 }
 
 resource "aws_instance" "db" {
-  ami                    = local.rocky_9_ami
+  ami                    = data.aws_ami.ubuntu_2404.id
   instance_type          = "t3.micro"
   subnet_id              = aws_instance.bastion.subnet_id
   key_name               = aws_instance.bastion.key_name
