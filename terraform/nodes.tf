@@ -1,11 +1,5 @@
-data "aws_ami" "rocky_9" {
-  most_recent = true
-  owners = ["792107900819", "679593333241"]
-
-  filter {
-    name   = "name"
-    values = ["Rocky-9-EC2-Base-9.*-x86_64-*"]
-  }
+locals {
+  rocky_9_ami = "ami-00ca0c99e37fe8285"
 }
 
 resource "aws_security_group" "private_nodes_ssh" {
@@ -31,36 +25,36 @@ resource "aws_security_group" "private_nodes_ssh" {
 resource "aws_instance" "app" {
   ami                    = data.aws_ami.ubuntu_2404.id
   instance_type          = "t3.micro"
-  subnet_id              = data.aws_subnets.default.ids[0]
+  subnet_id              = aws_instance.bastion.subnet_id
+  key_name               = aws_instance.bastion.key_name
   vpc_security_group_ids = [aws_security_group.private_nodes_ssh.id]
-  key_name               = "linux2-key"
 
   tags = {
-    Name = "app-01"
+    Name = "linux2-v2-app-01"
   }
 }
 
 resource "aws_instance" "db" {
-  ami                    = data.aws_ami.rocky_9.id
+  ami                    = local.rocky_9_ami
   instance_type          = "t3.micro"
-  subnet_id              = data.aws_subnets.default.ids[0]
+  subnet_id              = aws_instance.bastion.subnet_id
+  key_name               = aws_instance.bastion.key_name
   vpc_security_group_ids = [aws_security_group.private_nodes_ssh.id]
-  key_name               = "linux2-key"
 
   tags = {
-    Name = "db-01"
+    Name = "linux2-v2-db-01"
   }
 }
 
 resource "aws_instance" "logs" {
   ami                    = data.aws_ami.ubuntu_2404.id
   instance_type          = "t3.micro"
-  subnet_id              = data.aws_subnets.default.ids[0]
+  subnet_id              = aws_instance.bastion.subnet_id
+  key_name               = aws_instance.bastion.key_name
   vpc_security_group_ids = [aws_security_group.private_nodes_ssh.id]
-  key_name               = "linux2-key"
 
   tags = {
-    Name = "logs-01"
+    Name = "linux2-v2-logs-01"
   }
 }
 
